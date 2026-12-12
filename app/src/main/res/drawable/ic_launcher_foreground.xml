@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original icon: a gold coin wearing a Santa hat. 108dp adaptive canvas, art kept inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Coin rim -->
+    <path
+        android:fillColor="#FFB8860B"
+        android:pathData="M54,36a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
+    <!-- Coin face -->
+    <path
+        android:fillColor="#FFF5C61A"
+        android:pathData="M54,39.5a20.5,20.5 0,1 1,0 41a20.5,20.5 0,1 1,0 -41z" />
+    <!-- Coin shine -->
+    <path
+        android:fillColor="#FFFBE499"
+        android:pathData="M42,52a12,12 0,0 1,10 -9.5l0.6,3a9,9 0,0 0,-7.6 7.2z" />
+    <!-- Rupee-like mark -->
+    <path
+        android:fillColor="#FF8A5A00"
+        android:pathData="M47,52h14v3h-14zM47,57h14v3h-14zM50,61h4l7,10h-4.4z" />
+
+    <!-- Santa hat -->
+    <path
+        android:fillColor="#FFD7263D"
+        android:pathData="M36,42 C40,28 56,22 68,27 C74,30 78,36 79,41 L72,39 C66,37 48,38 36,42 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,41 C46,35.5 64,35 76,39 L77,44.5 C64,40.5 47,41 35,46.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M79,37a4.5,4.5 0,1 1,0 9a4.5,4.5 0,1 1,0 -9z" />
+</vector>
