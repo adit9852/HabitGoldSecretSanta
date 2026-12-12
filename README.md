@@ -16,6 +16,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/adit9852/HabitGoldSecretSanta/releases/latest/download/HabitGold-SecretSanta.apk">
+    <img alt="Download the APK" src="https://img.shields.io/github/v/release/adit9852/HabitGoldSecretSanta?label=%E2%AC%87%20Download%20APK&style=for-the-badge&logo=android&logoColor=white&labelColor=4A1577&color=7B2CBF">
+  </a>
+</p>
+
+<p align="center">
+  <a href="#-download">Download</a> ·
   <a href="#-see-it-in-action">See it in action</a> ·
   <a href="#-the-idea">The idea</a> ·
   <a href="#-screens">Screens</a> ·
@@ -29,6 +36,29 @@
 > Everything runs offline on dummy data: no network, no real payments, no real gold.
 
 ---
+
+## 📥 Download
+
+<table>
+  <tr>
+    <td align="center" width="210">
+      <a href="https://github.com/adit9852/HabitGoldSecretSanta/releases/latest/download/HabitGold-SecretSanta.apk">
+        <img src="docs/download-qr.png" width="180" alt="QR code linking to the APK download">
+      </a>
+    </td>
+    <td valign="middle">
+      <h3><a href="https://github.com/adit9852/HabitGoldSecretSanta/releases/latest/download/HabitGold-SecretSanta.apk">⬇️ HabitGold-SecretSanta.apk</a></h3>
+      <sub>About 9 MB · Android 8.0 or newer · no sign-in, works offline</sub>
+      <ol>
+        <li>Open the link on your Android phone, or scan the QR code with its camera.</li>
+        <li>When Android asks, allow your browser to install apps, then tap <b>Install</b>.</li>
+        <li>Open <b>HG Secret Santa</b> and follow the <a href="#-90-second-demo-script">demo script</a>.</li>
+      </ol>
+      <sub>Google Play Protect may offer to scan it, as it does for any app from outside the Play Store.
+      Every version is on the <a href="https://github.com/adit9852/HabitGoldSecretSanta/releases">Releases page</a>.</sub>
+    </td>
+  </tr>
+</table>
 
 ## ✨ See it in action
 
