@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: launch on the Secret Santa night sky instead of a blank white screen. -->
+    <style name="Theme.HabitGoldSanta" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFFFBF2</item>
+        <item name="android:windowSplashScreenBackground">#FF1E0B33</item>
+    </style>
+</resources>

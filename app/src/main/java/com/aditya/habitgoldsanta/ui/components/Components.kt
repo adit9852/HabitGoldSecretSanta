@@ -1,5 +1,24 @@
 package com.aditya.habitgoldsanta.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,16 +67,57 @@ import com.aditya.habitgoldsanta.ui.theme.Jakarta
 
 // ------------------------------------------------------------------ buttons
 
+/** Springy shrink while a button is held down, so every tap feels physical. */
+@Composable
+private fun Modifier.pressScale(interaction: MutableInteractionSource, enabled: Boolean = true): Modifier {
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.96f else 1f,
+        animationSpec = spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow),
+        label = "press",
+    )
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+/** Gold foil CTA with a slow light sweep every few seconds and a warm glow underneath. */
 @Composable
 fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(16.dp)
+    val shimmer = rememberInfiniteTransition(label = "goldShimmer")
+    val sweep by shimmer.animateFloat(
+        initialValue = -0.5f,
+        targetValue = 1.5f,
+        animationSpec = infiniteRepeatable(tween(1500, delayMillis = 2600, easing = LinearEasing), RepeatMode.Restart),
+        label = "sweep",
+    )
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
+            .pressScale(interaction, enabled)
             .alpha(if (enabled) 1f else 0.45f)
-            .clip(RoundedCornerShape(16.dp))
+            .shadow(if (enabled) 12.dp else 0.dp, shape, ambientColor = HG.Gold500, spotColor = HG.Gold500)
+            .clip(shape)
             .background(HG.goldFoil)
-            .clickable(enabled = enabled, onClick = onClick),
+            .drawBehind {
+                if (!enabled) return@drawBehind
+                val x = sweep * size.width
+                val band = size.width * 0.22f
+                drawRect(
+                    Brush.linearGradient(
+                        listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent),
+                        start = Offset(x - band, 0f),
+                        end = Offset(x + band * 0.3f, size.height),
+                    ),
+                )
+                // Thin bright edge along the top, like light catching foil
+                drawRect(Color.White.copy(alpha = 0.35f), size = Size(size.width, 1.5.dp.toPx()))
+            }
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = HG.Ink900)
@@ -66,14 +126,19 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 
 @Composable
 fun PurpleButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
+            .pressScale(interaction, enabled)
             .alpha(if (enabled) 1f else 0.45f)
-            .clip(RoundedCornerShape(16.dp))
-            .background(HG.Purple600)
-            .clickable(enabled = enabled, onClick = onClick),
+            .shadow(if (enabled) 10.dp else 0.dp, shape, ambientColor = HG.Purple600, spotColor = HG.Purple600)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(HG.Purple600, HG.Purple700, HG.Purple800)))
+            .drawBehind { drawRect(Color.White.copy(alpha = 0.18f), size = Size(size.width, 1.5.dp.toPx())) }
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, fontFamily = Jakarta, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = HG.White)
@@ -82,14 +147,18 @@ fun PurpleButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
 
 @Composable
 fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, dark: Boolean = false) {
+    val interaction = remember { MutableInteractionSource() }
     val color = if (dark) HG.White else HG.Purple600
+    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(50.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.5.dp, color.copy(alpha = if (dark) 0.5f else 0.8f), RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
+            .pressScale(interaction)
+            .clip(shape)
+            .background(if (dark) HG.White.copy(alpha = 0.08f) else HG.White)
+            .border(1.5.dp, color.copy(alpha = if (dark) 0.45f else 0.8f), shape)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, fontFamily = Jakarta, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = color)
@@ -105,11 +174,13 @@ fun ChipButton(
     background: Color = HG.Gold400,
     content: Color = HG.Ink900,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
+            .pressScale(interaction)
             .clip(CircleShape)
-            .background(background)
-            .clickable(onClick = onClick)
+            .background(if (background == HG.Gold400) HG.goldFoil else SolidColor(background))
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -126,8 +197,13 @@ fun FrostCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(HG.White.copy(alpha = 0.10f))
-            .border(1.dp, HG.White.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
+            // Glass: a touch brighter at the top, with a light-catching top edge that fades down the sides.
+            .background(Brush.verticalGradient(listOf(HG.White.copy(alpha = 0.13f), HG.White.copy(alpha = 0.07f))))
+            .border(
+                1.dp,
+                Brush.verticalGradient(listOf(HG.White.copy(alpha = 0.30f), HG.White.copy(alpha = 0.08f))),
+                RoundedCornerShape(20.dp),
+            )
             .padding(16.dp),
         content = content,
     )
@@ -388,15 +464,27 @@ fun TrustStrip(modifier: Modifier = Modifier, dark: Boolean = false) {
     }
 }
 
+/**
+ * Buttons pinned to the bottom of a screen. A soft scrim in the screen's own colour fades the content out behind them,
+ * so scrolled cards never collide with the buttons. Pass [dark] on night-sky screens.
+ */
 @Composable
-fun BoxScope.BottomCta(content: @Composable ColumnScope.() -> Unit) {
+fun BoxScope.BottomCta(dark: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val base = if (dark) HG.Purple800 else HG.White
     Column(
         Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    0f to base.copy(alpha = 0f),
+                    0.35f to base.copy(alpha = 0.92f),
+                    1f to base,
+                ),
+            )
             .navigationBarsPadding()
             .imePadding()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 36.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
     )

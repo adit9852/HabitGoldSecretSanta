@@ -1,6 +1,9 @@
 package com.aditya.habitgoldsanta.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -129,15 +133,14 @@ fun StarField(modifier: Modifier = Modifier, count: Int = 46) {
         }
     }
     Canvas(modifier) {
-        // Soft moon glow in the top-right corner
-        val moon = Offset(size.width * 0.86f, size.height * 0.07f)
+        // Warm moonlight from just above the top-right corner. The moon itself stays off-screen,
+        // so it never sits on top of a headline.
+        val moon = Offset(size.width * 0.92f, -size.height * 0.02f)
         drawCircle(
-            Brush.radialGradient(listOf(HG.Gold200.copy(alpha = 0.30f), Color.Transparent), center = moon, radius = size.width * 0.35f),
-            radius = size.width * 0.35f,
+            Brush.radialGradient(listOf(HG.Gold200.copy(alpha = 0.32f), HG.Gold200.copy(alpha = 0.08f), Color.Transparent), center = moon, radius = size.width * 0.55f),
+            radius = size.width * 0.55f,
             center = moon,
         )
-        drawCircle(Color(0xFFFFF6DF).copy(alpha = 0.9f), radius = 14.dp.toPx(), center = moon)
-        drawCircle(HG.Night700.copy(alpha = 0.85f), radius = 12.dp.toPx(), center = Offset(moon.x + 7.dp.toPx(), moon.y - 4.dp.toPx()))
         val t = nanos / 1_000_000_000f
         stars.forEach { st ->
             val a = 0.25f + 0.75f * kotlin.math.abs(sin(t * st.speed + st.phase))
@@ -606,21 +609,35 @@ fun GiftBox(
             drawRect(Color.Black.copy(alpha = 0.10f), Offset(bodyLeft, bodyTop), Size(bodyW, h * 0.035f))
             drawRect(ribbon, Offset(w * 0.5f - w * 0.06f, bodyTop), Size(w * 0.12f, bodyH))
 
-            // Lid (lifts and tilts as it opens)
-            val lift = h * 0.38f * open
-            withTransform({
-                translate(left = w * 0.10f * open, top = -lift)
-                rotate(degrees = -24f * open, pivot = Offset(w * 0.08f, h * 0.44f))
+            // Light spilling out of the open box
+            if (open > 0f) {
+                drawOval(
+                    Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = 0.95f * open), HG.Gold200.copy(alpha = 0.8f * open), Color.Transparent),
+                        center = Offset(w * 0.5f, bodyTop),
+                        radius = bodyW * 0.55f,
+                    ),
+                    topLeft = Offset(bodyLeft - w * 0.04f, bodyTop - h * 0.05f),
+                    size = Size(bodyW + w * 0.08f, h * 0.10f),
+                )
+            }
+
+            // Lid: pops up and away, spinning, and fades out, so it never ends up covering the text above the box.
+            val lidAlpha = (1f - open * 1.25f).coerceIn(0f, 1f)
+            if (lidAlpha > 0f) withTransform({
+                translate(left = w * 0.30f * open, top = -h * 0.30f * open)
+                rotate(degrees = 40f * open, pivot = Offset(w * 0.5f, h * 0.37f))
             }) {
-                drawRoundRect(base, Offset(w * 0.08f, h * 0.30f), Size(w * 0.84f, h * 0.14f), CornerRadius(12f, 12f))
-                drawRect(Color.White.copy(alpha = 0.12f), Offset(w * 0.08f, h * 0.30f), Size(w * 0.84f, h * 0.035f))
-                drawRect(ribbon, Offset(w * 0.5f - w * 0.06f, h * 0.30f), Size(w * 0.12f, h * 0.14f))
+                fun Color.faded() = copy(alpha = alpha * lidAlpha)
+                drawRoundRect(base.faded(), Offset(w * 0.08f, h * 0.30f), Size(w * 0.84f, h * 0.14f), CornerRadius(12f, 12f))
+                drawRect(Color.White.copy(alpha = 0.12f).faded(), Offset(w * 0.08f, h * 0.30f), Size(w * 0.84f, h * 0.035f))
+                drawRect(ribbon.faded(), Offset(w * 0.5f - w * 0.06f, h * 0.30f), Size(w * 0.12f, h * 0.14f))
                 // Bow
-                drawOval(ribbon, Offset(w * 0.30f, h * 0.15f), Size(w * 0.20f, h * 0.15f))
-                drawOval(ribbon, Offset(w * 0.50f, h * 0.15f), Size(w * 0.20f, h * 0.15f))
-                drawOval(base.copy(alpha = 0.55f), Offset(w * 0.355f, h * 0.19f), Size(w * 0.10f, h * 0.07f))
-                drawOval(base.copy(alpha = 0.55f), Offset(w * 0.545f, h * 0.19f), Size(w * 0.10f, h * 0.07f))
-                drawCircle(ribbon, radius = w * 0.06f, center = Offset(w * 0.5f, h * 0.27f))
+                drawOval(ribbon.faded(), Offset(w * 0.30f, h * 0.15f), Size(w * 0.20f, h * 0.15f))
+                drawOval(ribbon.faded(), Offset(w * 0.50f, h * 0.15f), Size(w * 0.20f, h * 0.15f))
+                drawOval(base.copy(alpha = 0.55f).faded(), Offset(w * 0.355f, h * 0.19f), Size(w * 0.10f, h * 0.07f))
+                drawOval(base.copy(alpha = 0.55f).faded(), Offset(w * 0.545f, h * 0.19f), Size(w * 0.10f, h * 0.07f))
+                drawCircle(ribbon.faded(), radius = w * 0.06f, center = Offset(w * 0.5f, h * 0.27f))
             }
         }
     }
@@ -628,17 +645,39 @@ fun GiftBox(
 
 // ------------------------------------------------------------------ success tick
 
+/** Green tick that pops in with a little overshoot, then draws its check mark. */
 @Composable
 fun SuccessTick(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
+    val pop = remember { Animatable(0f) }
+    val draw = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow))
+    }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(180)
+        draw.animateTo(1f, tween(420, easing = FastOutSlowInEasing))
+    }
+    Canvas(modifier.scale(pop.value)) {
         val r = size.minDimension / 2f
         drawCircle(HG.Evergreen600.copy(alpha = 0.15f), radius = r)
         drawCircle(HG.Evergreen600, radius = r * 0.74f)
+        // Check mark drawn in two strokes, A → B → C, as [draw] goes 0 → 1
+        val a = Offset(center.x - r * 0.32f, center.y + r * 0.02f)
+        val b = Offset(center.x - r * 0.08f, center.y + r * 0.26f)
+        val c = Offset(center.x + r * 0.36f, center.y - r * 0.22f)
+        val p = draw.value
+        val split = 0.35f
         val tick = Path().apply {
-            moveTo(center.x - r * 0.32f, center.y + r * 0.02f)
-            lineTo(center.x - r * 0.08f, center.y + r * 0.26f)
-            lineTo(center.x + r * 0.36f, center.y - r * 0.22f)
+            moveTo(a.x, a.y)
+            if (p < split) {
+                val t = p / split
+                lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
+            } else {
+                val t = (p - split) / (1f - split)
+                lineTo(b.x, b.y)
+                lineTo(b.x + (c.x - b.x) * t, b.y + (c.y - b.y) * t)
+            }
         }
-        drawPath(tick, Color.White, style = Stroke(width = r * 0.14f, cap = StrokeCap.Round))
+        if (p > 0f) drawPath(tick, Color.White, style = Stroke(width = r * 0.14f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }

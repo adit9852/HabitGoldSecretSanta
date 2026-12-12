@@ -1,5 +1,9 @@
 package com.aditya.habitgoldsanta.ui.screens
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -164,7 +169,7 @@ fun SantaHubScreen(state: AppState, vm: AppViewModel) {
                 }
             }
         }
-        BottomCta {
+        BottomCta(dark = true) {
             GoldButton("🎁 Gift a friend", onClick = { vm.navigate(Screen.PickFriend) })
             GhostButton("👥 Drop 5 gifts in a WhatsApp group", onClick = { vm.navigate(Screen.PickGroup) }, dark = true)
         }
@@ -173,6 +178,9 @@ fun SantaHubScreen(state: AppState, vm: AppViewModel) {
 
 @Composable
 private fun WinningsCard(earned: Int, lit: Int, nextGoal: String) {
+    // Rolls up to the new total after a scratch card or a ladder bonus.
+    val shown by animateIntAsState(earned, tween(1100, easing = FastOutSlowInEasing), label = "earned")
+    val progress by animateFloatAsState(lit / Rules.TREE_SLOTS.toFloat(), tween(900, easing = FastOutSlowInEasing), label = "lit")
     FrostCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -180,14 +188,14 @@ private fun WinningsCard(earned: Int, lit: Int, nextGoal: String) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CoinDot(22.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(Fmt.int(earned), fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, color = HG.White)
+                    Text(Fmt.int(shown), fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, color = HG.White)
                     Spacer(Modifier.width(6.dp))
                     Label("coins", color = HG.White.copy(alpha = 0.7f))
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
                 Label("Worth", color = HG.White.copy(alpha = 0.7f), size = 12.sp)
-                Text(Fmt.rupees(Rules.coinsToRupees(earned)), fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = HG.Gold300)
+                Text(Fmt.rupees(Rules.coinsToRupees(shown)), fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = HG.Gold300)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -195,7 +203,7 @@ private fun WinningsCard(earned: Int, lit: Int, nextGoal: String) {
             Label("⭐ $lit of ${Rules.TREE_SLOTS} stars lit", color = HG.White, weight = FontWeight.Bold, size = 13.sp)
         }
         Spacer(Modifier.height(8.dp))
-        ProgressBar(progress = lit / Rules.TREE_SLOTS.toFloat())
+        ProgressBar(progress = progress)
         Spacer(Modifier.height(8.dp))
         Label(nextGoal, color = HG.White.copy(alpha = 0.8f), size = 12.sp)
     }

@@ -280,6 +280,7 @@ fun WrapGiftScreen(friendId: Int, groupId: Int, state: AppState, vm: AppViewMode
                         .height(210.dp),
                     contentAlignment = Alignment.Center,
                 ) {
+                    SunburstRays(Modifier.size(260.dp), alpha = 0.35f)
                     GiftBox(
                         base = Color(wrap.baseArgb),
                         ribbon = Color(wrap.ribbonArgb),
@@ -341,7 +342,7 @@ fun WrapGiftScreen(friendId: Int, groupId: Int, state: AppState, vm: AppViewMode
                 Spacer(Modifier.height(130.dp))
             }
         }
-        BottomCta {
+        BottomCta(dark = true) {
             GoldButton(
                 if (group != null) "Post in ${group.name} 💬" else "Send on WhatsApp 💬",
                 onClick = {
@@ -456,7 +457,7 @@ fun GiftSentScreen(friendId: Int, groupId: Int, state: AppState, vm: AppViewMode
             }
             Spacer(Modifier.height(160.dp))
         }
-        BottomCta {
+        BottomCta(dark = true) {
             val cta = if (group != null) "📱 ${friend.firstName} opens it first (demo)" else "📱 Open on ${friend.firstName}'s phone (demo)"
             GoldButton(cta, onClick = { vm.openOnFriendsPhone() })
             GhostButton("Back to Secret Santa", onClick = { vm.popTo(Screen.SantaHub) }, dark = true)

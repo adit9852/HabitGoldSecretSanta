@@ -2,7 +2,15 @@ package com.aditya.habitgoldsanta.ui
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.unit.IntOffset
+import com.aditya.habitgoldsanta.data.Persona
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,9 +99,27 @@ fun HabitGoldApp(vm: AppViewModel) {
                     .weight(1f)
                     .fillMaxWidth(),
             ) {
-                // Keyed by persona too, so switching phones crossfades even when both show Home.
-                Crossfade(targetState = state.persona to screen, animationSpec = tween(260), label = "screen") { (_, s) ->
-                    ScreenHost(screen = s, state = state, vm = vm)
+                // Going deeper slides in from the right, going back slides the other way; tabs and switching
+                // phones crossfade. Keyed by persona too, so switching phones animates even when both show Home.
+                AnimatedContent(
+                    targetState = NavKey(state.persona, screen, stack.size),
+                    transitionSpec = {
+                        val samePhone = initialState.persona == targetState.persona
+                        val slide = tween<IntOffset>(340, easing = FastOutSlowInEasing)
+                        when {
+                            samePhone && targetState.depth > initialState.depth ->
+                                (slideInHorizontally(slide) { it / 4 } + fadeIn(tween(280))) togetherWith
+                                    (slideOutHorizontally(slide) { -it / 12 } + fadeOut(tween(220)))
+                            samePhone && targetState.depth < initialState.depth ->
+                                (slideInHorizontally(slide) { -it / 12 } + fadeIn(tween(280))) togetherWith
+                                    (slideOutHorizontally(slide) { it / 4 } + fadeOut(tween(220)))
+                            else -> fadeIn(tween(300)) togetherWith fadeOut(tween(300))
+                        }
+                    },
+                    contentKey = { it.persona to it.screen },
+                    label = "screen",
+                ) { key ->
+                    ScreenHost(screen = key.screen, state = state, vm = vm)
                 }
             }
             if (screen.isTab) {
@@ -107,6 +133,9 @@ fun HabitGoldApp(vm: AppViewModel) {
         ConfettiBurst(trigger = state.celebrateId, modifier = Modifier.fillMaxSize())
     }
 }
+
+/** What the screen host animates between: which phone, which screen, and how deep in the back stack. */
+private data class NavKey(val persona: Persona, val screen: Screen, val depth: Int)
 
 @Composable
 private fun ScreenHost(screen: Screen, state: AppState, vm: AppViewModel) {

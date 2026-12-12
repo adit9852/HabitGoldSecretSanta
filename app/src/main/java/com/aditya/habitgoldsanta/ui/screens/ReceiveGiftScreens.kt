@@ -5,6 +5,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -96,7 +101,21 @@ fun GiftReceivedScreen(state: AppState, vm: AppViewModel) {
     val count = remember { Animatable(if (r.opened) Rules.GIFT_COINS.toFloat() else 0f) }
     var burst by remember { mutableLongStateOf(0L) }
     val scope = rememberCoroutineScope()
-    val raysAlpha by animateFloatAsState(if (opened) 1f else 0f, tween(900), label = "rays")
+    // Before opening, faint rays and a gentle bob make the gift look like it wants to be tapped.
+    val raysAlpha by animateFloatAsState(if (opened) 1f else 0.32f, tween(900), label = "rays")
+    val idle = rememberInfiniteTransition(label = "idle")
+    val bob by idle.animateFloat(
+        initialValue = -6f,
+        targetValue = 6f,
+        animationSpec = infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "bob",
+    )
+    val hintAlpha by idle.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "hint",
+    )
 
     LaunchedEffect(opened) {
         if (opened && lid.value < 1f) {
@@ -155,7 +174,9 @@ fun GiftReceivedScreen(state: AppState, vm: AppViewModel) {
                     base = Color(wrap.baseArgb),
                     ribbon = Color(wrap.ribbonArgb),
                     pattern = Color(wrap.patternArgb),
-                    modifier = Modifier.size(230.dp),
+                    modifier = Modifier
+                        .size(230.dp)
+                        .graphicsLayer { translationY = if (opened) 0f else bob.dp.toPx() },
                     open = lid.value,
                     wiggle = wiggle.value,
                 )
@@ -172,7 +193,7 @@ fun GiftReceivedScreen(state: AppState, vm: AppViewModel) {
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Label("Tap the gift 3 times to open it", color = HG.Gold200, weight = FontWeight.SemiBold)
+                Label("Tap the gift 3 times to open it", modifier = Modifier.graphicsLayer { alpha = hintAlpha }, color = HG.Gold200, weight = FontWeight.SemiBold)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CoinDot(30.dp)
@@ -201,7 +222,7 @@ fun GiftReceivedScreen(state: AppState, vm: AppViewModel) {
             Spacer(Modifier.height(170.dp))
         }
         if (opened) {
-            BottomCta {
+            BottomCta(dark = true) {
                 when {
                     r.saved -> GoldButton("Go to my gold locker", onClick = { vm.selectTab(Screen.Home) })
                     r.guessedRight != null -> GoldButton("Unlock my gold →", onClick = { vm.navigate(Screen.SaveTen) })
@@ -296,7 +317,7 @@ fun GuessSantaScreen(state: AppState, vm: AppViewModel) {
             }
         }
         if (answered) {
-            BottomCta {
+            BottomCta(dark = true) {
                 GoldButton("Turn ${Fmt.int(r.wallet.lockedCoins)} coins into gold →", onClick = { vm.navigate(Screen.SaveTen) })
                 GhostButton(
                     "Say thanks to $senderFirstName 💬",
@@ -553,7 +574,7 @@ fun PaymentScreen(rupees: Int, state: AppState, vm: AppViewModel) {
                     Label("≈ ${Fmt.grams(Rules.rupeesToGrams(totalGold))} of 24K gold in your locker", align = TextAlign.Center)
                     Spacer(Modifier.height(20.dp))
                     LightCard {
-                        Text("Your Secret Santa coins are now real gold ✨", fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HG.Ink900)
+                        Text("Santa's coins are now real gold ✨", fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = HG.Ink900)
                         Spacer(Modifier.height(8.dp))
                         SummaryLine("You paid", Fmt.rupeesShort(rupees.toDouble()))
                         SummaryLine("Santa's coins", "+" + Fmt.rupees(giftRupees), valueColor = HG.Evergreen600)

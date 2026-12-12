@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -34,7 +35,8 @@ import com.aditya.habitgoldsanta.ui.theme.Jakarta
  */
 @Composable
 fun TrellisBackground(modifier: Modifier = Modifier, fadeTo: Color = HG.White) {
-    Canvas(modifier) {
+    // Clipped: the lattice starts above its own top edge, and without a clip it bleeds into the demo strip.
+    Canvas(modifier.clipToBounds()) {
         val d = 13.dp.toPx()          // lobe radius
         val step = d * 3.4f           // spacing so neighbouring motifs interlock
         val stroke = Stroke(width = 1.4.dp.toPx())

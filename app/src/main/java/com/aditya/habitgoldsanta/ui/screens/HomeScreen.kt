@@ -190,7 +190,7 @@ private fun HomeToolbar(name: String, isSender: Boolean, onSanta: () -> Unit, on
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("Hi $name 👋", fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = HG.Ink900)
-            Label("Merry Christmas from HabitGold", size = 12.sp)
+            Label("Merry Christmas 🎄", size = 12.sp)
         }
         // Campaign chip, in the slot HabitGold uses for its welcome-bonus gift.
         Row(

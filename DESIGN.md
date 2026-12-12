@@ -65,7 +65,10 @@ like a generic red-and-green template.
 - Light screens: white cards, a 1dp Cream 100 border and no heavy shadows
 - Night screens: frosted cards (white at 8–12%) with a 1dp white-12% border
 - Motion: snow always drifts slowly; lit stars breathe (scale 1.0 to 1.08, glow pulse); a gift wiggles on tap and
-  bursts open on the third tap; coins count up; confetti on big moments. Nothing loops fast or flashes.
+  bursts open on the third tap (the lid pops off and light spills out); coins count up; confetti on big moments.
+  Gold buttons catch a slow light sweep every few seconds; every button squishes slightly on press; screens slide in
+  when you go deeper and slide back on back. Nothing loops fast or flashes.
+- Bottom buttons sit on a scrim in the screen's own colour (night purple or white), so content fades out behind them.
 
 ### Components
 

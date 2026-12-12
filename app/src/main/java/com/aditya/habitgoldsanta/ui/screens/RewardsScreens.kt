@@ -403,7 +403,7 @@ fun ScratchScreen(cardId: Int, state: AppState, vm: AppViewModel) {
             }
         }
         if (card.scratched) {
-            BottomCta {
+            BottomCta(dark = true) {
                 GoldButton("Back to Secret Santa", onClick = { vm.popTo(Screen.SantaHub) })
             }
         }
